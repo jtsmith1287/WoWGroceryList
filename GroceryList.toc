@@ -13,6 +13,7 @@ Settings.lua
 Characters.lua
 List.lua
 Display.lua
+Bank.lua
 Professions.lua
 Sources/Retail.lua
 Sources/Classic.lua

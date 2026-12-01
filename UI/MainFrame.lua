@@ -12,6 +12,7 @@ local function RefreshImpl()
     end
 
     local list, top = ns.BuildDisplay()
+    local showWithdraw = ns.ShouldShowWithdrawButton(list)
     ns.UpdateViewButton()
     if not ns.IsOwnView() then
         top = nil -- the craft button only makes sense for this character's own recipes
@@ -104,7 +105,20 @@ local function RefreshImpl()
             ns.frame.viewNote:Hide()
         end
     end
-    ns.frame:SetHeight(total == 0 and 90 or (ns.ROW_TOP + shown * ns.ROW_HEIGHT + 10))
+    if ns.frame.withdrawButton then
+        if showWithdraw then
+            ns.frame.withdrawButton:ClearAllPoints()
+            ns.frame.withdrawButton:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 10,
+                -(ns.ROW_TOP + shown * ns.ROW_HEIGHT + 4))
+            ns.frame.withdrawButton:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -10,
+                -(ns.ROW_TOP + shown * ns.ROW_HEIGHT + 4))
+            ns.frame.withdrawButton:Show()
+        else
+            ns.frame.withdrawButton:Hide()
+        end
+    end
+    ns.frame:SetHeight(total == 0 and 90 or
+                           (ns.ROW_TOP + shown * ns.ROW_HEIGHT + (showWithdraw and 36 or 10)))
 end
 
 ns.Refresh = ns.Guard("refresh", RefreshImpl)
@@ -239,6 +253,15 @@ function ns.CreateMainFrame()
         clearTarget = ns.viewKey or ns.charKey
         StaticPopup_Show("GROCERYLIST_CLEAR", ns.CharName(clearTarget))
     end))
+
+    local withdraw = CreateFrame("Button", nil, ns.frame, "UIPanelButtonTemplate")
+    withdraw:SetHeight(22)
+    withdraw:SetPoint("TOPLEFT", ns.frame, "TOPLEFT", 10, -(ns.ROW_TOP + 4))
+    withdraw:SetPoint("TOPRIGHT", ns.frame, "TOPRIGHT", -10, -(ns.ROW_TOP + 4))
+    withdraw:SetText("Withdraw Needed")
+    withdraw:SetScript("OnClick", ns.Guard("withdraw needed", ns.WithdrawNeeded))
+    withdraw:Hide()
+    ns.frame.withdrawButton = withdraw
 
     -- the craft bar is optional: if it can't be built, the rest of the window still works
     local ok, craft = pcall(ns.CreateCraftBar, ns.frame)

@@ -57,6 +57,12 @@ events:SetScript("OnEvent", ns.Guard("event", function(_, event, arg1, arg2, arg
         end
     elseif not ns.db then
         return
+    elseif event == "BANKFRAME_OPENED" then
+        ns.SetBankOpen(true)
+        ns.Refresh()
+    elseif event == "BANKFRAME_CLOSED" then
+        ns.SetBankOpen(false)
+        ns.Refresh()
     elseif event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
         -- PLAYER_ENTERING_WORLD is only a second chance if the name wasn't ready at PLAYER_LOGIN
         if not ns.cdb and ns.SelectCharacter(event == "PLAYER_ENTERING_WORLD") then
@@ -72,6 +78,7 @@ events:SetScript("OnEvent", ns.Guard("event", function(_, event, arg1, arg2, arg
         end
     elseif event == "BAG_UPDATE_DELAYED" or event == "PLAYERBANKSLOTS_CHANGED" then
         ns.Refresh()
+        ns.OnBankInventoryChanged()
     elseif event == "GET_ITEM_INFO_RECEIVED" then
         ScheduleRefresh()
     elseif event == "TRADE_SKILL_LIST_UPDATE" or event == "TRADE_SKILL_DATA_SOURCE_CHANGED" then
@@ -91,6 +98,8 @@ Reg("PLAYER_ENTERING_WORLD")
 Reg("GLOBAL_MOUSE_DOWN")
 Reg("BAG_UPDATE_DELAYED")
 Reg("PLAYERBANKSLOTS_CHANGED")
+Reg("BANKFRAME_OPENED")
+Reg("BANKFRAME_CLOSED")
 Reg("GET_ITEM_INFO_RECEIVED")
 Reg("UNIT_SPELLCAST_SUCCEEDED")
 Reg("TRADE_SKILL_SHOW")
